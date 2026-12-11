@@ -1,1369 +1,394 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ফুটবল টিম ম্যানেজমেন্ট — Kandirhat Unity Sports Academy</title>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #1e3a5f;
-      --primary-light: #2d5a8a;
-      --accent: #e8a838;
-      --accent-hover: #d4952e;
-      --success: #28a745;
-      --danger: #dc3545;
-      --bg-light: #f8f9fa;
-      --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      --card-shadow-hover: 0 8px 24px rgba(0,0,0,0.12);
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
-      min-height: 100vh;
-      padding-bottom: 40px;
-    }
-    .navbar-custom {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      box-shadow: 0 2px 10px rgba(30,58,95,0.3);
-    }
-    .navbar-brand { font-weight: 700; font-size: 1.25rem; color: var(--accent) !important; }
-    .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; transition: color 0.2s; }
-    .nav-link:hover { color: var(--accent) !important; }
-    .nav-link.active { color: var(--accent) !important; }
-    .card {
-      border: none;
-      border-radius: 16px;
-      box-shadow: var(--card-shadow);
-      transition: box-shadow 0.3s, transform 0.2s;
-    }
-    .card:hover { box-shadow: var(--card-shadow-hover); }
-    .card-header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      color: white;
-      border-radius: 16px 16px 0 0 !important;
-      font-weight: 600;
-      padding: 1rem 1.5rem;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      padding: 0.6rem 1.5rem;
-      transition: all 0.2s;
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(30,58,95,0.4); }
-    .btn-accent {
-      background: linear-gradient(135deg, var(--accent) 0%, #f0b84e 100%);
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      color: var(--primary);
-      padding: 0.6rem 1.5rem;
-      transition: all 0.2s;
-    }
-    .btn-accent:hover { background: linear-gradient(135deg, var(--accent-hover) 0%, #e0a030 100%); transform: translateY(-2px); color: var(--primary); }
-    .btn-outline-primary { border-radius: 10px; font-weight: 500; border-width: 2px; }
-    .form-control, .form-select { border-radius: 10px; border: 2px solid #e0e4eb; padding: 0.7rem 1rem; transition: all 0.2s; }
-    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,58,95,0.15); }
-    .form-label { font-weight: 600; color: var(--primary); margin-bottom: 0.5rem; }
-    .input-group-text { background: var(--bg-light); border: 2px solid #e0e4eb; border-right: none; border-radius: 10px 0 0 10px; }
-    .input-group .form-control { border-left: none; border-radius: 0 10px 10px 0; }
-    .input-group:focus-within .input-group-text { border-color: var(--primary); background: white; }
-    .player-card {
-      background: white;
-      border-radius: 14px;
-      padding: 1.25rem;
-      box-shadow: var(--card-shadow);
-      transition: all 0.3s;
-      border-left: 4px solid var(--primary);
-      position: relative;
-      overflow: hidden;
-    }
-    .player-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
-    }
-    .player-card:hover { transform: translateY(-3px); box-shadow: var(--card-shadow-hover); }
-    .player-photo {
-      width: 70px; height: 70px; border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--accent);
-      background: #f0f2f5;
-    }
-    .player-photo-placeholder {
-      width: 70px; height: 70px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      display: flex; align-items: center; justify-content: center;
-      color: white; font-size: 1.5rem; font-weight: 700;
-      border: 3px solid var(--accent);
-    }
-    .jersey-badge {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white; padding: 0.35rem 0.8rem;
-      border-radius: 20px; font-weight: 700; font-size: 1.1rem;
-      box-shadow: 0 2px 8px rgba(30,58,95,0.3);
-    }
-    .position-badge {
-      background: var(--accent); color: var(--primary);
-      padding: 0.25rem 0.75rem; border-radius: 20px;
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-    }
-    .team-card {
-      background: white;
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: var(--card-shadow);
-      transition: all 0.3s;
-      border-top: 4px solid var(--accent);
-      cursor: pointer;
-    }
-    .team-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
-    .team-card.selected { border-top-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,58,95,0.2); }
-    .team-logo {
-      width: 60px; height: 60px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      display: flex; align-items: center; justify-content: center;
-      color: white; font-size: 1.5rem;
-    }
-    .login-container {
-      max-width: 420px; margin: 2rem auto;
-    }
-    .login-card { border-radius: 20px; overflow: hidden; }
-    .login-header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      color: white; padding: 2.5rem; text-align: center;
-    }
-    .login-body { padding: 2.5rem; }
-    .role-tabs .nav-link {
-      color: var(--primary); font-weight: 600; border-radius: 10px 10px 0 0;
-      border: 2px solid transparent; border-bottom: none; padding: 1rem 2rem;
-    }
-    .role-tabs .nav-link.active {
-      background: var(--primary); color: var(--accent); border-color: var(--primary);
-    }
-    .modal-content { border-radius: 16px; border: none; }
-    .modal-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border-radius: 16px 16px 0 0; }
-    .btn-close { filter: invert(1); opacity: 0.8; }
-    .btn-close:hover { opacity: 1; }
-    .table { margin-bottom: 0; }
-    .table th { background: var(--bg-light); font-weight: 600; color: var(--primary); border-bottom: 2px solid #e0e4eb; padding: 1rem; }
-    .table td { padding: 1rem; vertical-align: middle; border-color: #f0f2f5; }
-    .table tbody tr { transition: background 0.2s; }
-    .table tbody tr:hover { background: rgba(30,58,95,0.03); }
-    .stats-card {
-      background: white; border-radius: 14px; padding: 1.5rem;
-      box-shadow: var(--card-shadow); text-align: center;
-      transition: transform 0.2s;
-    }
-    .stats-card:hover { transform: translateY(-3px); }
-    .stats-number { font-size: 2.5rem; font-weight: 800; color: var(--primary); line-height: 1; }
-    .stats-label { color: #6c757d; font-weight: 500; margin-top: 0.5rem; }
-    .empty-state {
-      text-align: center; padding: 3rem; color: #6c757d;
-    }
-    .empty-state i { font-size: 4rem; color: #dee2e6; margin-bottom: 1rem; }
-    .toast-container { z-index: 9999; }
-    .loading-overlay {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(255,255,255,0.9); display: flex;
-      align-items: center; justify-content: center; z-index: 9999;
-      flex-direction: column; gap: 1rem;
-    }
-    .spinner-border { width: 3rem; height: 3rem; border-width: 4px; }
-    @media (max-width: 576px) {
-      .login-header, .login-body { padding: 1.5rem; }
-      .role-tabs .nav-link { padding: 0.75rem 1rem; font-size: 0.9rem; }
-      .player-card { padding: 1rem; }
-      .player-photo, .player-photo-placeholder { width: 60px; height: 60px; }
-    }
-    .fade-in { animation: fadeIn 0.3s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .slide-up { animation: slideUp 0.4s ease-out; }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    .stagger-1 { animation-delay: 0.1s; }
-    .stagger-2 { animation-delay: 0.2s; }
-    .stagger-3 { animation-delay: 0.3s; }
-    .stagger-4 { animation-delay: 0.4s; }
-    .stagger-5 { animation-delay: 0.5s; }
-    .stagger-6 { animation-delay: 0.6s; }
-    .stagger-7 { animation-delay: 0.7s; }
-    .stagger-8 { animation-delay: 0.8s; }
-    .position-select { min-width: 140px; }
-    .nationality-select { min-width: 160px; }
-    .photo-preview { max-width: 100px; max-height: 100px; border-radius: 10px; border: 2px solid #e0e4eb; }
-    .photo-uploader {
-      border: 2px dashed #c3cad6; border-radius: 14px; padding: 1.25rem;
-      text-align: center; cursor: pointer; transition: all .2s; background: #f8f9fa;
-    }
-    .photo-uploader:hover, .photo-uploader.dragover { border-color: var(--primary); background: #eef3fa; }
-    .photo-preview-lg { width: 130px; height: 130px; object-fit: cover; border-radius: 50%; border: 4px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
-  
-    /* ---- public extras ---- */
-    .hero-band{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:#fff;border-radius:18px;padding:28px 22px;margin-bottom:22px;text-align:center;box-shadow:var(--card-shadow);}
-    .hero-band .host{color:var(--accent);font-weight:800;font-size:1.35rem;}
-    .tab-btn{border-radius:12px;font-weight:700;padding:.8rem 1rem;}
-    .public-player-card{background:#fff;border-radius:14px;padding:1.1rem;box-shadow:var(--card-shadow);border-left:4px solid var(--primary);position:relative;overflow:hidden;height:100%;transition:transform .2s, box-shadow .2s;}
-    .public-player-card:hover{transform:translateY(-3px);box-shadow:var(--card-shadow-hover);}
-    .public-player-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent));}
-    .team-strip{display:flex;gap:.5rem;flex-wrap:wrap;}
-    .team-strip .btn{flex:1 1 auto;}
-    @media print{ .navbar-custom,#mainNavbar,.btn,.no-print{display:none!important;} body{background:#fff;} }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F7F4EF">
+<title>Kandirhat Sports Academy — টিম ম্যানেজমেন্ট</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans+Bengali:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #F7F4EF;          /* Warm Cream / Parchment */
+  --surface: #FFFFFF;     /* Crisp White */
+  --ink: #2C221E;         /* Deep Espresso Charcoal */
+  --muted: #7C706B;       /* Warm Taupe */
+  --accent: #C85A32;      /* Terracotta / Warm Clay */
+  --gold: #D4952E;        /* Warm Gold */
+  --border: #E6DFD5;      /* Soft Warm Border */
+  --card-shadow: 0 12px 35px rgba(44, 34, 30, 0.07);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  margin: 0;
+  padding-bottom: 110px;
+  overflow-x: hidden;
+}
+
+/* WARM AMBIENT GLOW */
+.warm-glow {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.6;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(200, 90, 50, 0.08) 0px, transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(212, 149, 46, 0.1) 0px, transparent 40%);
+}
+
+.app-shell {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+}
+
+/* WARM HEADER */
+.app-header {
+  padding: 35px 24px 25px;
+  background: linear-gradient(180deg, #F0EBE1 0%, transparent 100%);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.host-label {
+  font-size: 0.68rem; font-weight: 800; color: var(--accent);
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.app-title { font-size: 1.7rem; font-weight: 900; color: var(--ink); margin: 0; letter-spacing: -0.5px; }
+
+/* STATS BAR */
+.stats-bar { display: flex; gap: 12px; margin-top: 20px; }
+.stat-card {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 22px; padding: 14px 10px; text-align: center;
+  box-shadow: var(--card-shadow);
+  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.stat-card b { display: block; font-size: 1.5rem; color: var(--ink); line-height: 1; margin-bottom: 3px; font-weight: 900; }
+.stat-card span { font-size: 0.62rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* HORIZONTAL TEAM CHIPS */
+.chips-container { padding: 10px 0 15px; }
+.chips-scroll {
+  display: flex; gap: 10px; overflow-x: auto; padding: 0 24px 8px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.chips-scroll::-webkit-scrollbar { display: none; }
+.team-chip {
+  white-space: nowrap; background: var(--surface); border: 1.5px solid var(--border);
+  color: var(--muted); font-weight: 700; font-size: 0.85rem;
+  padding: 10px 20px; border-radius: 18px; cursor: pointer; transition: all 0.25s ease;
+  box-shadow: 0 2px 6px rgba(44,34,30,0.03);
+}
+.team-chip:active { transform: scale(0.95); }
+.team-chip.active {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+  box-shadow: 0 6px 20px rgba(200, 90, 50, 0.35); transform: translateY(-1px);
+}
+
+/* SEARCH FIELD */
+.search-container { padding: 0 24px 18px; }
+.search-inner { position: relative; }
+.search-inner i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search-input {
+  width: 100%; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 13px 18px 13px 48px; color: var(--ink); outline: none;
+  font-weight: 600; box-shadow: 0 2px 8px rgba(44,34,30,0.02);
+  transition: all 0.25s;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(200, 90, 50, 0.12); }
+
+/* WARM PLAYER CARD */
+.player-list { padding: 0 24px; }
+.p-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 26px; padding: 16px; display: flex; gap: 18px;
+  align-items: center; margin-bottom: 14px; position: relative;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  animation: slideUp 0.5s both; box-shadow: var(--card-shadow);
+}
+.p-card:hover {
+  transform: translateY(-4px); border-color: var(--accent);
+  box-shadow: 0 16px 35px rgba(44, 34, 30, 0.1);
+}
+.p-avatar-container { position: relative; flex-shrink: 0; }
+.p-img {
+  width: 80px; height: 80px; border-radius: 22px; object-fit: cover;
+  border: 2px solid var(--border); box-shadow: 0 5px 15px rgba(44,34,30,0.1);
+}
+.p-img-ph {
+  width: 80px; height: 80px; border-radius: 22px;
+  background: linear-gradient(135deg, #EBE5DC, #DDD5CB);
+  color: var(--accent); display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 900; border: 2px solid var(--border);
+}
+.p-jersey {
+  position: absolute; bottom: -6px; right: -6px;
+  background: var(--ink); color: #fff; width: 30px; height: 30px;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 0.8rem; border: 2.5px solid var(--surface);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+.p-content { flex-grow: 1; min-width: 0; }
+.p-name { color: var(--ink); font-weight: 800; font-size: 1.15rem; margin-bottom: 4px; line-height: 1.25; }
+.p-pos {
+  display: inline-flex; font-size: 0.65rem; font-weight: 900;
+  padding: 4px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 1px;
+}
+.p-pos.gk { background: rgba(212, 149, 46, 0.15); color: #b47817; }
+.p-pos.def { background: rgba(53, 133, 85, 0.15); color: #286b45; }
+.p-pos.mid { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+.p-pos.fwd { background: rgba(200, 90, 50, 0.12); color: #b93812; }
+.p-details { display: flex; gap: 14px; margin-top: 8px; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+.p-details i { color: var(--accent); margin-right: 3px; }
+.p-team-name { font-size: 0.78rem; color: var(--accent); font-weight: 800; margin-top: 4px; }
+
+/* FLOATING WARM NAV BAR */
+.nav-fixed-wrap { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 400px; z-index: 1000; }
+.nav-glass {
+  background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--border); border-radius: 32px;
+  display: flex; padding: 8px 10px; box-shadow: 0 15px 35px rgba(44, 34, 30, 0.15);
+}
+.nav-btn {
+  flex: 1; border: none; background: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px; border-radius: 24px; transition: all 0.3s ease;
+  font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.nav-btn i { font-size: 1.35rem; transition: 0.3s; }
+.nav-btn.active { color: #fff; background: var(--ink); }
+.nav-btn.active i { transform: translateY(-2px) scale(1.1); }
+
+/* AUTH CARD */
+.auth-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 35px; padding: 32px; box-shadow: var(--card-shadow); margin: 15px 20px; }
+.btn-premium {
+  background: var(--accent); color: #fff; border: none; border-radius: 20px;
+  font-weight: 900; padding: 16px; width: 100%; transition: all 0.25s;
+  box-shadow: 0 8px 22px rgba(200, 90, 50, 0.3); text-transform: uppercase; letter-spacing: 1px;
+}
+.btn-premium:active { transform: scale(0.97); opacity: 0.9; }
+
+/* MODALS */
+.modal-content { background: var(--bg); border: 1.5px solid var(--border); border-radius: 35px; }
+.modal-header { border-bottom: 1.5px solid var(--border); padding: 22px 28px; background: var(--surface); }
+.modal-title { font-weight: 900; color: var(--ink); }
+.btn-close { filter: none; }
+.form-control, .form-select {
+  background: var(--surface); border: 1.5px solid var(--border); color: var(--ink);
+  border-radius: 18px; padding: 14px 18px; font-weight: 600;
+}
+.form-control:focus, .form-select:focus {
+  background: #fff; border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(200, 90, 50, 0.12); color: var(--ink);
+}
+
+/* ANIMATIONS */
+@keyframes popIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+
+.loading-full { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.photo-zone { border: 2px dashed var(--border); border-radius: 25px; padding: 24px; text-align: center; background: #fff; cursor: pointer; transition: 0.25s; }
+.photo-zone:hover { border-color: var(--accent); background: rgba(200, 90, 50, 0.03); }
+
+.empty-view { text-align: center; padding: 70px 20px; color: var(--muted); font-weight: 700; }
+.empty-view i { font-size: 4rem; margin-bottom: 15px; display: block; opacity: 0.3; color: var(--accent); }
+</style>
 </head>
 <body>
-  <div id="loadingOverlay" class="loading-overlay d-none">
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">লোড হচ্ছে...</span>
+<div class="warm-glow"></div>
+<div id="loadingOverlay" class="loading-full d-none">
+  <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status"></div>
+  <p class="fw-bold mt-3 text-secondary" style="letter-spacing: 1px;">লোড হচ্ছে...</p>
+</div>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="host-label"><i class="bi bi-trophy-fill"></i> Kandirhat Unity Sports Academy</div>
+    <h1 class="app-title" id="headerTitle">টিম ম্যানেজমেন্ট</h1>
+    <div class="stats-bar">
+      <div class="stat-card"><b id="heroStatTeams">—</b><span>টিম</span></div>
+      <div class="stat-card" style="animation-delay:.1s"><b id="heroStatPlayers">—</b><span>প্লেয়ার</span></div>
+      <div class="stat-card" style="animation-delay:.2s"><b id="heroStatWard">—</b><span>ওয়ার্ড</span></div>
     </div>
-    <p class="text-primary fw-semibold mb-0" id="loadingText">লোড হচ্ছে...</p>
-  </div>
+  </header>
 
-  <!-- Navigation -->
-
-  <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
-    <div class="container">
-      <a class="navbar-brand" href="#" onclick="showSection('teamsView');return false;">
-        <i class="bi bi-trophy-fill me-2"></i>ফুটবল টিম ম্যানেজমেন্ট
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="navLinks"></ul>
-        <div class="d-flex align-items-center gap-2">
-          <span class="text-white-50 small d-none d-md-inline" id="currentUserDisplay"></span>
-          <button class="btn btn-outline-light btn-sm d-none" id="logoutBtnPub" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i> লগআউট</button>
+  <main>
+    <!-- PUBLIC VIEW -->
+    <section id="teamsView">
+      <div class="chips-container"><div class="chips-scroll" id="publicTeamsStrip"></div></div>
+      <div class="search-container">
+        <div class="search-inner">
+          <i class="bi bi-search"></i>
+          <input id="publicSearch" class="search-input" type="search" placeholder="প্লেয়ার বা জার্সি নম্বর খুঁজুন..." oninput="renderPublicPlayers()">
         </div>
       </div>
-    </div>
-  </nav>
-  <main class="pt-5" id="mainContent">
-    <!-- PUBLIC TEAMS VIEW (visible to everyone) -->
-    <section id="teamsView" class="container fade-in">
-      <div class="hero-band">
-        <div class="host"><i class="bi bi-trophy-fill me-2"></i>Kandirhat Unity Sports Academy</div>
-        <h1 class="h3 fw-bold mb-2">ফুটবল টিম ম্যানেজমেন্ট</h1>
-        <p class="mb-0 opacity-75">সব টিমের প্লেয়ার তালিকা দেখুন · নিজের টিমের প্লেয়ার ম্যানেজ করতে টিম লগইন করুন</p>
+      <div class="px-4 d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold fs-5 mb-0" id="publicListTitle">টিম প্লেয়ার তালিকা</h3>
+        <button class="btn btn-link text-danger p-0 fw-bold text-decoration-none" onclick="downloadAllPDF()">
+          <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
+        </button>
       </div>
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <span class="fw-bold text-primary"><i class="bi bi-people-fill me-2"></i>টিমসমূহ</span>
-        <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-outline-success btn-sm" onclick="downloadAllPDF()"><i class="bi bi-filetype-pdf me-1"></i> সব টিমের PDF</button>
-          <button class="btn btn-accent btn-sm" onclick="showSection('loginView')"><i class="bi bi-key-fill me-1"></i> টিম লগইন</button>
-        </div>
-      </div>
-      <div class="team-strip mb-4" id="publicTeamsStrip"></div>
-      <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <span id="publicListTitle">সব টিমের প্লেয়ার তালিকা</span>
-          <select class="form-select form-select-sm" id="publicFilterPosition" style="width:auto;" onchange="filterPublicPlayers()">
-            <option value="">সকল পজিশন</option>
-            <option value="Goalkeeper">গোলকিপার</option>
-            <option value="Defender">ডিফেন্ডার</option>
-            <option value="Midfielder">মিডফিল্ডার</option>
-            <option value="Forward">ফরওয়ার্ড</option>
-          </select>
-        </div>
-        <div class="card-body" id="publicPlayersContainer"></div>
-      </div>
+      <div class="player-list" id="publicPlayersContainer"></div>
     </section>
 
-    <!-- TEAM LOGIN (no admin here!) -->
-    <section id="loginView" class="container fade-in d-none">
-      <div class="login-container">
-        <div class="card login-card">
-          <div class="login-header">
-            <i class="bi bi-people-fill fs-1 mb-3"></i>
-            <h3 class="mb-1">টিম লগইন</h3>
-            <p class="mb-0 opacity-75">Kandirhat Unity Sports Academy</p>
-          </div>
-          <div class="login-body">
-            <form id="teamLoginForm" novalidate>
-              <div class="mb-3">
-                <label for="teamSelect" class="form-label"><i class="bi bi-trophy-fill me-2"></i>আপনার টিম বেছে নিন</label>
-                <select class="form-select form-select-lg" id="teamSelect" required>
-                  <option value="">টিম লোড হচ্ছে... একটু অপেক্ষা করুন</option>
-                </select>
-                <div class="form-text" id="teamLoadHint">টিম লোড হতে কয়েক সেকেন্ড লাগতে পারে</div>
-              </div>
-              <div class="mb-3">
-                <label for="teamPin" class="form-label"><i class="bi bi-key-fill me-2"></i>টিম PIN (৪ অঙ্ক)</label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
-                  <input type="password" class="form-control text-center" id="teamPin" placeholder="১২৩৪" maxlength="4" inputmode="numeric" pattern="\d{4}" required autocomplete="off" style="letter-spacing:.5rem;font-size:1.2rem;">
-                </div>
-              </div>
-              <div class="d-grid">
-                <button type="submit" class="btn btn-accent btn-lg"><i class="bi bi-box-arrow-in-right me-2"></i> টিম হিসেবে লগইন</button>
-              </div>
-            </form>
-            <div class="text-center mt-3">
-              <button type="button" class="btn btn-link btn-sm" onclick="showSection('teamsView')"><i class="bi bi-arrow-left me-1"></i> টিম তালিকায় ফিরুন</button>
-            </div>
-            <div class="text-center mt-2"><small class="text-muted">PIN ভুলে গেলে অ্যাডমিনের সাথে যোগাযোগ করুন</small></div>
-          </div>
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="d-none px-3">
+      <div class="auth-card fade-up">
+        <div class="text-center mb-4">
+          <div class="mb-2" style="font-size:3.5rem">⚽</div>
+          <h2 class="fw-black" style="font-weight:900;">টিম লগইন</h2>
+          <p class="text-muted small">নিজের টিমের প্লেয়ার ম্যানেজ করতে PIN দিন</p>
         </div>
-      </div>
-    </section>
-
-    <!-- Team Dashboard View -->
-    <section id="teamDashboardView" class="container d-none slide-up">
-      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <div>
-          <h2 class="mb-1" id="teamDashboardTitle">টিম ড্যাশবোর্ড</h2>
-          <p class="text-muted mb-0" id="teamDashboardSubtitle">আপনার টিমের প্লেয়ার ম্যানেজ করুন</p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-success" onclick="downloadTeamPDF()">
-            <i class="bi bi-filetype-pdf me-1"></i> PDF ডাউনলোড
-          </button>
-          <button class="btn btn-primary" onclick="openAddPlayerModal()">
-            <i class="bi bi-person-plus me-1"></i> প্লেয়ার যোগ করুন
-          </button>
-        </div>
-      </div>
-
-      <div class="row g-4 mb-4">
-        <div class="col-12 col-md-6">
-          <div class="stats-card">
-            <div class="stats-number" id="teamStatPlayers">0</div>
-            <div class="stats-label">মোট প্লেয়ার</div>
+        <form id="teamLoginForm">
+          <div class="mb-3">
+            <label class="form-label text-muted small px-1">টিম বেছে নিন</label>
+            <select class="form-select form-select-lg" id="teamSelect" required><option value="">টিম লোড হচ্ছে...</option></select>
           </div>
-        </div>
-        <div class="col-12 col-md-6">
-          <div class="stats-card">
-            <div class="stats-number text-success" id="teamStatAvgAge">0</div>
-            <div class="stats-label">গড় বয়স</div>
+          <div class="mb-4">
+            <label class="form-label text-muted small px-1">টিম PIN (৪ অঙ্ক)</label>
+            <input type="password" class="form-control form-control-lg text-center" id="teamPin" placeholder="••••" maxlength="4" inputmode="numeric" required style="letter-spacing:.8rem;font-size:1.5rem">
           </div>
-        </div>
-      </div>
-
-      <!-- Team Players -->
-      <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <span><i class="bi bi-person-lines-fill me-2"></i>প্লেয়ার তালিকা</span>
-          <select class="form-select form-select-sm" id="teamFilterPosition" style="width: auto;" onchange="filterTeamPlayers()">
-            <option value="">সকল পজিশন</option>
-            <option value="Goalkeeper">গোলকিপার</option>
-            <option value="Defender">ডিফেন্ডার</option>
-            <option value="Midfielder">মিডফিল্ডার</option>
-            <option value="Forward">ফরওয়ার্ড</option>
-          </select>
-        </div>
-        <div class="card-body" id="teamPlayersContainer">
-          <!-- Team players will be rendered here -->
-        </div>
-      </div>
-    </section>
-  </main>
-  <!-- Add/Edit Player Modal -->
-  <div class="modal fade" id="addPlayerModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <form id="addPlayerForm">
-          <div class="modal-header">
-            <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>প্লেয়ার যোগ করুন</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <input type="hidden" id="editPlayerId">
-            <input type="hidden" id="playerTeamId">
-            <div class="row g-3">
-              <div class="col-12" id="playerTeamSelectWrap" style="display:none;">
-                <label for="playerTeamSelect" class="form-label"><i class="bi bi-trophy me-2"></i>টিম *</label>
-                <select class="form-select" id="playerTeamSelect">
-                  <option value="">টিম বেছে নিন...</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-6">
-                <label for="playerName" class="form-label"><i class="bi bi-person me-2"></i>প্লেয়ারের নাম *</label>
-                <input type="text" class="form-control" id="playerName" required maxlength="80" placeholder="প্লেয়ারের পুরো নাম">
-              </div>
-              <div class="col-12 col-md-3">
-                <label for="playerJersey" class="form-label"><i class="bi bi-hash me-2"></i>জার্সি নম্বর *</label>
-                <input type="number" class="form-control" id="playerJersey" required min="1" max="99" placeholder="১-৯৯">
-              </div>
-              <div class="col-12 col-md-3">
-                <label for="playerPosition" class="form-label"><i class="bi bi-diagram-3 me-2"></i>পজিশন *</label>
-                <select class="form-select position-select" id="playerPosition" required>
-                  <option value="">পজিশন বেছে নিন</option>
-                  <option value="Goalkeeper">গোলকিপার</option>
-                  <option value="Defender">ডিফেন্ডার</option>
-                  <option value="Midfielder">মিডফিল্ডার</option>
-                  <option value="Forward">ফরওয়ার্ড</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-4">
-                <label for="playerAge" class="form-label"><i class="bi bi-calendar me-2"></i>বয়স *</label>
-                <input type="number" class="form-control" id="playerAge" required min="15" max="50" placeholder="বয়স">
-              </div>
-              <div class="col-12 col-md-4">
-                <label for="playerWard" class="form-label"><i class="bi bi-geo-alt me-2"></i>ওয়ার্ড *</label>
-                <select class="form-select" id="playerWard" required>
-                  <option value="">ওয়ার্ড বেছে নিন</option>
-                  <option value="Ward 1">ওয়ার্ড ১</option>
-                  <option value="Ward 2">ওয়ার্ড ২</option>
-                  <option value="Ward 3">ওয়ার্ড ৩</option>
-                  <option value="Ward 4">ওয়ার্ড ৪</option>
-                  <option value="Ward 5">ওয়ার্ড ৫</option>
-                  <option value="Ward 6">ওয়ার্ড ৬</option>
-                  <option value="Ward 7">ওয়ার্ড ৭</option>
-                  <option value="Ward 8">ওয়ার্ড ৮</option>
-                  <option value="Ward 9">ওয়ার্ড ৯</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-4">
-                <label class="form-label"><i class="bi bi-image me-2"></i>প্লেয়ারের ফটো</label>
-                <div class="photo-uploader" id="photoDropZone">
-                  <input type="file" id="playerPhotoFile" accept="image/*" class="d-none">
-                  <div id="photoPlaceholder">
-                    <i class="bi bi-cloud-upload fs-2 text-secondary"></i>
-                    <div class="small text-muted mt-1">ছবিতে ক্লিক করুন বা ড্র্যাগ করুন</div>
-                    <div class="small text-muted">JPG, PNG (সর্বোচ্চ ৫ MB)</div>
-                  </div>
-                  <img id="photoPreview" class="photo-preview-lg d-none" alt="Photo preview">
-                  <div id="photoActions" class="d-none mt-2">
-                    <button type="button" class="btn btn-sm btn-outline-primary" id="changePhotoBtn"><i class="bi bi-arrow-repeat me-1"></i>ছবি বদলান</button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" id="removePhotoBtn"><i class="bi bi-trash me-1"></i>ছবি সরান</button>
-                  </div>
-                  <div id="photoUploadProgress" class="d-none mt-2">
-                    <div class="progress" style="height:8px;">
-                      <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" id="photoProgressBar" style="width:0%"></div>
-                    </div>
-                    <small class="text-success" id="photoUploadText">আপলোড হচ্ছে...</small>
-                  </div>
-                </div>
-                <input type="hidden" id="playerPhoto">
-                <div class="form-text">অথবা <a href="#" id="useUrlLink">ছবির লিংক (URL)</a> ব্যবহার করুন</div>
-                <div id="photoUrlWrap" class="d-none mt-2">
-                  <input type="url" class="form-control form-control-sm" id="playerPhotoUrl" placeholder="https://example.com/photo.jpg" maxlength="500">
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
-            <button type="submit" class="btn btn-primary">
-              <i class="bi bi-save me-1"></i> <span id="addPlayerBtnText">প্লেয়ার যোগ করুন</span>
-            </button>
-          </div>
+          <button class="btn-premium" type="submit">অ্যাক্সেস করুন</button>
         </form>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Confirm Delete Modal -->
-  <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-danger">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>নিশ্চিত করুন</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+    <!-- TEAM DASHBOARD VIEW -->
+    <section id="teamDashboardView" class="d-none px-4">
+      <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-black mb-0" id="teamDashboardTitle" style="font-weight:900;">টিম প্যানেল</h2>
+          <p class="text-muted small mb-0">প্লেয়ার তালিকা ও প্রোফাইল এডিট</p>
         </div>
-        <div class="modal-body text-center">
-          <p class="mb-2" id="deleteConfirmMessage">আপনি কি নিশ্চিতভাবে মুছে ফেলতে চান?</p>
-          <p class="fw-semibold text-danger" id="deleteItemName"></p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">না, বাতিল</button>
-          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
-            <i class="bi bi-trash me-1"></i> হ্যাঁ, মুছুন
-          </button>
-        </div>
+        <button class="btn btn-outline-dark btn-sm fw-bold border-2 rounded-pill px-3" onclick="downloadTeamPDF()"><i class="bi bi-download me-1"></i>PDF</button>
       </div>
+      <button class="btn-premium mb-4" onclick="openAddPlayerModal()">
+        <i class="bi bi-person-plus-fill me-2"></i>নতুন প্লেয়ার যোগ করুন
+      </button>
+      <div class="player-list px-0" id="teamPlayersContainer"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Floating Navigation Bar -->
+<div class="nav-fixed-wrap">
+  <nav class="nav-glass">
+    <button class="nav-btn active" id="tabTeams" onclick="showSection('teamsView')"><i class="bi bi-grid-1x2-fill"></i><span>হোম</span></button>
+    <button class="nav-btn" id="tabLogin" onclick="goLoginTab()"><i class="bi bi-shield-lock-fill"></i><span>লগইন</span></button>
+    <button class="nav-btn d-none" id="tabMyTeam" onclick="showSection('teamDashboardView')"><i class="bi bi-person-badge-fill"></i><span>প্যানেল</span></button>
+    <button class="nav-btn d-none" id="tabLogout" onclick="logout()"><i class="bi bi-power"></i><span>লগআউট</span></button>
+  </nav>
+</div>
+
+<!-- Player Modal -->
+<div class="modal fade" id="addPlayerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <form id="addPlayerForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="playerModalTitle">প্লেয়ার প্রোফাইল</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="editPlayerId"><input type="hidden" id="playerTeamId">
+          <div class="mb-3" id="playerTeamSelectWrap" style="display:none"><label class="form-label text-muted small">টিম</label><select class="form-select" id="playerTeamSelect"></select></div>
+          <div class="mb-3"><label class="form-label text-muted small">প্লেয়ারের নাম *</label><input type="text" class="form-control" id="playerName" required maxlength="80"></div>
+          <div class="row g-3 mb-3">
+            <div class="col-4"><label class="form-label text-muted small">জার্সি *</label><input type="number" class="form-control text-center fw-bold" id="playerJersey" required min="1" max="99"></div>
+            <div class="col-4"><label class="form-label text-muted small">বয়স *</label><input type="number" class="form-control text-center" id="playerAge" required min="15" max="50"></div>
+            <div class="col-4"><label class="form-label text-muted small">ওয়ার্ড *</label>
+              <select class="form-select text-center" id="playerWard" required>
+                <option value="">Ward</option><option>Ward 1</option><option>Ward 2</option><option>Ward 3</option><option>Ward 4</option><option>Ward 5</option><option>Ward 6</option><option>Ward 7</option><option>Ward 8</option><option>Ward 9</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-4"><label class="form-label text-muted small">পজিশন *</label><select class="form-select" id="playerPosition" required><option value="">বেছে নিন</option><option value="Goalkeeper">গোলকিপার</option><option value="Defender">ডিফেন্ডার</option><option value="Midfielder">মিডফিল্ডার</option><option value="Forward">ফরওয়ার্ড</option></select></div>
+          <div class="photo-zone mb-3" id="photoDropZone">
+            <input type="file" id="playerPhotoFile" accept="image/*" class="d-none">
+            <div id="photoPlaceholder"><i class="bi bi-camera" style="font-size:2.5rem;color:var(--accent)"></i><div class="fw-bold mt-1">ফটো আপলোড করুন</div><small class="text-muted">সর্বোচ্চ 5 MB</small></div>
+            <img id="photoPreview" class="p-img d-none" style="width:100px;height:100px;border-radius:20px;margin:0 auto" alt="preview">
+            <div id="photoActions" class="d-none mt-2 gap-2 justify-content-center"><button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" id="changePhotoBtn">বদলান</button><button type="button" class="btn btn-sm btn-danger px-3 rounded-pill" id="removePhotoBtn">সরান</button></div>
+            <div id="photoUploadProgress" class="d-none mt-2"><div class="progress" style="height:6px"><div class="progress-bar bg-warning" id="photoProgressBar" style="width:0%"></div></div></div>
+          </div>
+          <input type="hidden" id="playerPhoto">
+          <button class="btn-premium mt-2" type="submit" id="addPlayerBtnText">সেভ করুন</button>
+        </div>
+      </form>
     </div>
   </div>
+</div>
 
-  <!-- Toast Container -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+<!-- Delete Confirm -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body p-4 text-center">
+  <div class="text-danger mb-3" style="font-size:3rem">⚠️</div><h5 class="fw-bold">মুছে ফেলতে চান?</h5><p class="text-muted small mb-4" id="deleteItemName"></p>
+  <div class="d-flex gap-2"><button class="btn btn-secondary flex-grow-1 rounded-pill" data-bs-dismiss="modal">বাতিল</button><button class="btn btn-danger flex-grow-1 rounded-pill fw-bold" id="confirmDeleteBtn">হ্যাঁ, মুছুন</button></div>
+</div></div></div>
 
-  <script>
-// ============================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyCdHAPBH9SFjYQjicPg5jerY-SOEmXK024",
-      authDomain: "kandirhat-unity-sports-academy.firebaseapp.com",
-      // Realtime Database URL (asia-southeast1 region - Singapore, closest to Bangladesh)
-      databaseURL: "https://kandirhat-unity-sports-academy-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "kandirhat-unity-sports-academy",
-      storageBucket: "kandirhat-unity-sports-academy.firebasestorage.app",
-      messagingSenderId: "585168166540",
-      appId: "1:585168166540:web:fdaf460bb25b3edbe065a9"
-    };
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" id="toastContainer" style="z-index:9999;bottom:100px!important"></div>
 
-    // Initialize Firebase
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
-    const storage = firebase.storage();
-
-    // ============================================
-    // STATE MANAGEMENT
-    // ============================================
-    const state = {
-      user: null,
-      userRole: null, // 'admin' or 'team'
-      teamId: null,
-      teams: {},
-      players: {},
-      matches: {},
-      listeners: []
-    };
-
-    // Default Teams Data
-    const DEFAULT_TEAMS = [
-      { id: 'team1', name: 'স্বপ্ন সারথী যুব সংঘ' },
-      { id: 'team2', name: 'রাইজিং টাইগারস' },
-      { id: 'team3', name: 'বটতলী ফুটবল একাডেমি, বালারদিঘী' },
-      { id: 'team4', name: 'ক্রেজি ফুটবল একাদশ, তেয়ানি মনিরাম' },
-      { id: 'team5', name: 'দাদন একাদশ' },
-      { id: 'team6', name: 'দ্য বুলস স্পোর্টিং ক্লাব, মাঝবাড়ী' },
-      { id: 'team7', name: 'ফেস্টিভাল ক্লাব, তালেরহাট' },
-      { id: 'team8', name: 'মনিরামপুর দুরন্ত স্পোর্টিং ক্লাব, শিমুলতলী' }
-    ];
-
-    // ============================================
-    // UTILITY FUNCTIONS
-    // ============================================
-    function showLoading(text = 'লোড হচ্ছে...') {
-      document.getElementById('loadingText').textContent = text;
-      document.getElementById('loadingOverlay').classList.remove('d-none');
-    }
-    function hideLoading() {
-      document.getElementById('loadingOverlay').classList.add('d-none');
-    }
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const bgClass = type === 'success' ? 'bg-success' : type === 'error' ? 'bg-danger' : 'bg-info';
-      const icon = type === 'success' ? 'check-circle-fill' : type === 'error' ? 'x-circle-fill' : 'info-circle-fill';
-      toast.className = `toast ${bgClass} text-white align-items-center border-0 shadow-lg`;
-      toast.setAttribute('role', 'alert');
-      toast.innerHTML = `
-        <div class="d-flex">
-          <div class="toast-body d-flex align-items-center gap-2">
-            <i class="bi bi-${icon} fs-5"></i>
-            ${message}
-          </div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-        </div>
-      `;
-      container.appendChild(toast);
-      const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
-      bsToast.show();
-      toast.addEventListener('hidden.bs.toast', () => toast.remove());
-    }
-    function generatePin() {
-      return Math.floor(1000 + Math.random() * 9000).toString();
-    }
-    function getInitials(name) {
-      return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    }
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    
-    // On the public page the main teams listener (setupRealtimeListeners)
-    // already renders everything, so loadTeamsForLogin only needs to
-    // guarantee the 8 default teams exist in the DB (once).
-    let loginTeamsListenerAttached = false;
-    function loadTeamsForLogin() {
-      if (loginTeamsListenerAttached) return Promise.resolve();
-      loginTeamsListenerAttached = true;
-      return db.ref('teams').once('value').then(async snap => {
-        if (!snap.exists() || !snap.val() || Object.keys(snap.val()).length === 0) {
-          const updates = {};
-          DEFAULT_TEAMS.forEach(t => {
-            updates[t.id] = { name: t.name, pin: generatePin(), createdAt: Date.now() };
-          });
-          await db.ref('teams').set(updates);
-        }
-      }).catch(e => console.warn('Team list load warning:', e.message));
-    }
-
-    
-    function showView(view) {
-      document.querySelectorAll('#mainContent > section').forEach(s => s.classList.add('d-none'));
-      document.getElementById(view).classList.remove('d-none');
-      window.scrollTo(0, 0);
-    }
-
-
-    function updateNavbar() {
-      const navbar = document.getElementById('mainNavbar');
-      const navLinks = document.getElementById('navLinks');
-      const userDisplay = document.getElementById('currentUserDisplay');
-      if (!navbar || !navLinks) return; // public page navbar has no id - toggle via class only if exists
-      if (state.user) {
-        navbar.classList.remove('d-none'); const lb=document.getElementById('logoutBtnPub'); if(lb) lb.classList.toggle('d-none', state.userRole!=='team');
-        if (state.userRole === 'team') {
-          navLinks.innerHTML = `
-            <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('teamsView');return false;"><i class="bi bi-trophy me-1"></i> টিমসমূহ</a></li>
-            <li class="nav-item"><a class="nav-link active" href="#" onclick="showSection('teamDashboardView');return false;"><i class="bi bi-people me-1"></i> মাই টিম</a></li>`;
-          const team = state.teams[state.teamId];
-          userDisplay.textContent = team ? `টিম: ${team.name}` : 'টিম লগইন';
-        } else {
-          navLinks.innerHTML = `
-            <li class="nav-item"><a class="nav-link active" href="#" onclick="showSection('teamsView');return false;"><i class="bi bi-trophy me-1"></i> টিমসমূহ</a></li>`;
-          userDisplay.textContent = 'পাবলিক মোড';
-        }
-      } else {
-        navbar.classList.add('d-none');
-      }
-    }
-    function showSection(id) {
-      document.querySelectorAll('#mainContent > section').forEach(s => s.classList.add('d-none'));
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('d-none');
-      window.scrollTo(0,0);
-    }
-
-
-    // Fill the login team dropdown (public page)
-    function updateTeamSelect() {
-      const select = document.getElementById('teamSelect');
-      if (!select) return;
-      const hint = document.getElementById('teamLoadHint');
-      const ids = Object.keys(state.teams);
-      // Fallback to the 8 default names until DB data arrives, so dropdown never looks stuck
-      const source = ids.length ? state.teams : Object.fromEntries(DEFAULT_TEAMS.map(t => [t.id, t]));
-      const current = select.value;
-      select.innerHTML = `<option value="">টিম বেছে নিন... (${Object.keys(source).length} টিম)</option>` +
-        Object.entries(source).map(([id, team]) =>
-          `<option value="${id}">${escapeHtml(team.name)}</option>`
-        ).join('');
-      if (current && source[current]) select.value = current;
-      if (hint) hint.textContent = ids.length ? `${ids.length} টি টিম লোড হয়েছে` : 'টিম লোড হচ্ছে... একটু অপেক্ষা করুন';
-    }
-
-    // PUBLIC realtime listeners: teams + players (read-only render)
-    function setupRealtimeListeners() {
-      state.listeners.forEach(ref => { try { ref.off(); } catch(e){} });
-      state.listeners = [];
-      const teamsRef = db.ref('teams');
-      teamsRef.on('value', snap => {
-        state.teams = snap.val() || {};
-        updateTeamSelect();
-        renderPublicTeams();
-        renderPublicPlayers();
-        if (state.userRole === 'team') renderTeamPlayers();
-      });
-      state.listeners.push(teamsRef);
-      const playersRef = db.ref('players');
-      playersRef.on('value', snap => {
-        state.players = snap.val() || {};
-        renderPublicPlayers();
-        if (state.userRole === 'team') renderTeamPlayers();
-      });
-      state.listeners.push(playersRef);
-    }
-
-    async function teamLogin(teamId, pin) {
-      showLoading('লগইন হচ্ছে...');
-      try {
-        // If admin auth session is active, sign out first (prevents conflicts)
-        if (auth.currentUser) { try { await auth.signOut(); } catch(e) {} }
-
-        const teamSnap = await db.ref('teams/' + teamId).once('value');
-        let team = teamSnap.val();
-        // Fallback: if DB has no teams yet, create defaults right now, then retry
-        if (!team) {
-          await loadTeamsForLogin();
-          const retrySnap = await db.ref('teams/' + teamId).once('value');
-          team = retrySnap.val();
-        }
-        if (!team) throw new Error('Team not found');
-        if (String(team.pin) !== String(pin).trim()) throw new Error('Invalid PIN');
-
-        // No Firebase signIn required: DB rules are public read/write,
-        // so we just verify PIN locally and enter team mode.
-        state.user = { email: team.name, uid: teamId };
-        state.userRole = 'team';
-        state.teamId = teamId;
-        setupRealtimeListeners();
-        updateNavbar();
-        showView('teamDashboardView');
-        document.getElementById('teamDashboardTitle').textContent = team.name;
-        document.getElementById('teamDashboardSubtitle').textContent = `${team.name} এর প্লেয়ার ম্যানেজ করুন`;
-        showToast(`${team.name} হিসেবে লগইন সফল!`, 'success');
-      } catch (error) {
-        if (error.message === 'Invalid PIN') {
-          showToast('লগইন ব্যর্থ: ভুল PIN! সঠিক ৪ অঙ্কের PIN দিন।', 'error');
-        } else if (error.message === 'Team not found') {
-          showToast('লগইন ব্যর্থ: টিম পাওয়া যায়নি। টিম লিস্ট থেকে আবার বেছে নিন।', 'error');
-        } else {
-          showToast('লগইন ব্যর্থ: ' + error.message, 'error');
-        }
-      } finally {
-        hideLoading();
-      }
-    }
-
-
-    function logout() {
-      state.listeners.forEach(ref => { try { ref.off(); } catch(e){} });
-      state.listeners = [];
-      state.user = null;
-      state.userRole = null;
-      state.teamId = null;
-      auth.signOut().catch(() => {});
-      updateNavbar();
-      showSection('teamsView');
-      showToast('লগআউট হয়েছে। এখন পাবলিক মোডে আছেন।', 'info');
-      const tf = document.getElementById('teamLoginForm'); if (tf) tf.reset();
-      // Re-attach public listeners so team list stays live after logout
-      setupRealtimeListeners();
-    }
-
-
-    function getPositionBn(pos) {
-      const map = {
-        'Goalkeeper': 'গোলকিপার',
-        'Defender': 'ডিফেন্ডার',
-        'Midfielder': 'মিডফিল্ডার',
-        'Forward': 'ফরওয়ার্ড'
-      };
-      return map[pos] || pos;
-    }
-    function updateStats() {
-      // No-op on public page (stats cards only exist in admin dashboard)
-      const el = document.getElementById('statTotalTeams');
-      if (!el) return;
-      const totalTeams = Object.keys(state.teams).length;
-      const allPlayers = Object.values(state.players);
-      const totalPlayers = allPlayers.length;
-      const avgAge = totalPlayers > 0
-        ? (allPlayers.reduce((sum, p) => sum + (p.age || 0), 0) / totalPlayers).toFixed(1)
-        : 0;
-      const positions = new Set(allPlayers.map(p => p.position)).size;
-      el.textContent = totalTeams;
-      const pEl = document.getElementById('statTotalPlayers'); if (pEl) pEl.textContent = totalPlayers;
-      const aEl = document.getElementById('statAvgAge'); if (aEl) aEl.textContent = avgAge;
-      const posEl = document.getElementById('statPositions'); if (posEl) posEl.textContent = positions;
-    }
-
-    function updateTeamStats(count, avgAge) {
-      document.getElementById('teamStatPlayers').textContent = count;
-      document.getElementById('teamStatAvgAge').textContent = count > 0 ? avgAge.toFixed(1) : 0;
-    }
-
-    
-    function updateTeamStats(count, avgAge) {
-      document.getElementById('teamStatPlayers').textContent = count;
-      document.getElementById('teamStatAvgAge').textContent = count > 0 ? avgAge.toFixed(1) : 0;
-    }
-    function renderTeamPlayers() {
-      if (state.userRole !== 'team' || !state.teamId) return;
-      const container = document.getElementById('teamPlayersContainer');
-      const posFilter = document.getElementById('teamFilterPosition').value;
-
-      let players = Object.entries(state.players)
-        .filter(([_, p]) => p.teamId === state.teamId)
-        .map(([id, p]) => ({ id, ...p }));
-
-      if (posFilter) players = players.filter(p => p.position === posFilter);
-      players.sort((a, b) => (a.jersey || 0) - (b.jersey || 0));
-
-      if (players.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <i class="bi bi-person-x"></i>
-            <h5>এখনো কোন প্লেয়ার নেই</h5>
-            <p class="text-muted">"প্লেয়ার যোগ করুন" বাটনে ক্লিক করে প্রথম প্লেয়ার যোগ করুন</p>
-          </div>
-        `;
-        updateTeamStats(0, 0);
-        return;
-      }
-
-      container.innerHTML = `
-        <div class="row g-3">
-          ${players.map((p, idx) => `
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3 fade-in stagger-${(idx % 8) + 1}">
-              <div class="player-card h-100 d-flex flex-column">
-                <div class="text-center mb-3">
-                  ${p.photoUrl
-                    ? `<img src="${escapeHtml(p.photoUrl)}" class="player-photo mb-2" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="player-photo-placeholder d-none">${getInitials(p.name)}</div>`
-                    : `<div class="player-photo-placeholder mx-auto">${getInitials(p.name)}</div>`}
-                  <span class="jersey-badge d-inline-block mt-2">${p.jersey || '-'}</span>
-                </div>
-                <div class="text-center flex-grow-1">
-                  <h6 class="mb-1 text-truncate">${escapeHtml(p.name)}</h6>
-                  <span class="position-badge mb-2">${getPositionBn(p.position)}</span>
-                  <div class="small text-muted">
-                    <div><i class="bi bi-calendar me-1"></i>${p.age || '-'} বছর</div>
-                    <div><i class="bi bi-geo-alt me-1"></i>${escapeHtml(p.ward || p.nationality || '-')}</div>
-                  </div>
-                </div>
-                <div class="mt-3 d-flex gap-2">
-                  <button class="btn btn-outline-primary btn-sm flex-grow-1" onclick="editPlayer('${p.id}')">
-                    <i class="bi bi-pencil me-1"></i> এডিট
-                  </button>
-                  <button class="btn btn-outline-danger btn-sm flex-grow-1" onclick="confirmDeletePlayer('${p.id}')">
-                    <i class="bi bi-trash me-1"></i> ডিলিট
-                  </button>
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-      updateTeamStats(players.length, players.reduce((sum, p) => sum + (p.age || 0), 0) / players.length);
-    }
-
-    function filterPlayers() {
-      renderAllPlayersTable();
-    }
-    function filterTeamPlayers() {
-      renderTeamPlayers();
-    }
-
-
-
-    // ---------- PUBLIC VIEW ----------
-    let publicSelectedTeam = '';
-    function renderPublicTeams() {
-      const wrap = document.getElementById('publicTeamsStrip');
-      if (!wrap) return;
-      const ids = Object.keys(state.teams);
-      wrap.innerHTML =
-        `<button class="btn ${!publicSelectedTeam ? 'btn-primary' : 'btn-outline-primary'} btn-sm" onclick="selectPublicTeam('')"><i class="bi bi-grid-fill me-1"></i>সব টিম</button>` +
-        ids.map(tid => {
-          const t = state.teams[tid];
-          const n = Object.values(state.players).filter(p => p.teamId === tid).length;
-          return `<button class="btn ${publicSelectedTeam===tid ? 'btn-primary' : 'btn-outline-primary'} btn-sm" onclick="selectPublicTeam('${tid}')">${escapeHtml(t.name)} <span class="badge bg-light text-dark ms-1">${n}</span></button>`;
-        }).join('');
-      const title = document.getElementById('publicListTitle');
-      if (title) title.textContent = publicSelectedTeam && state.teams[publicSelectedTeam] ? state.teams[publicSelectedTeam].name + ' — প্লেয়ার তালিকা' : 'সব টিমের প্লেয়ার তালিকা';
-    }
-    function selectPublicTeam(tid) { publicSelectedTeam = tid; renderPublicTeams(); renderPublicPlayers(); }
-    function renderPublicPlayers() {
-      const wrap = document.getElementById('publicPlayersContainer');
-      if (!wrap) return;
-      const posF = (document.getElementById('publicFilterPosition')||{}).value || '';
-      let players = Object.entries(state.players).map(([id,p]) => ({id,...p}));
-      if (publicSelectedTeam) players = players.filter(p => p.teamId === publicSelectedTeam);
-      if (posF) players = players.filter(p => p.position === posF);
-      players.sort((a,b) => {
-        const ta = (state.teams[a.teamId]||{}).name || '', tb = (state.teams[b.teamId]||{}).name || '';
-        if (ta !== tb) return ta.localeCompare(tb, 'bn');
-        return (a.jersey||0) - (b.jersey||0);
-      });
-      if (!players.length) {
-        wrap.innerHTML = `<div class="empty-state"><i class="bi bi-person-x"></i><h5>কোনো প্লেয়ার নেই</h5><p class="text-muted">এই টিমে এখনো প্লেয়ার যোগ করা হয়নি</p></div>`;
-        return;
-      }
-      wrap.innerHTML = `<div class="row g-3">` + players.map((p, idx) => {
-        const team = state.teams[p.teamId];
-        return `<div class="col-12 col-xl-3 col-lg-4 col-md-6 fade-in stagger-${(idx%8)+1}">
-          <div class="public-player-card">
-            <div class="text-center mb-3">
-              ${p.photoUrl ? `<img src="${escapeHtml(p.photoUrl)}" class="player-photo mb-2" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="player-photo-placeholder d-none mx-auto">${getInitials(p.name)}</div>` : `<div class="player-photo-placeholder mx-auto">${getInitials(p.name)}</div>`}
-              <div class="mt-2"><span class="jersey-badge">${p.jersey || '-'}</span></div>
-            </div>
-            <div class="text-center">
-              <h6 class="mb-1">${escapeHtml(p.name)}</h6>
-              <span class="position-badge">${getPositionBn(p.position)}</span>
-              <div class="small text-muted mt-2">
-                <div><i class="bi bi-calendar me-1"></i>${p.age || '-'} বছর</div>
-                <div><i class="bi bi-geo-alt me-1"></i>${escapeHtml(p.ward || '-')}</div>
-                ${team ? `<div><i class="bi bi-trophy me-1"></i>${escapeHtml(team.name)}</div>` : ''}
-              </div>
-            </div>
-          </div></div>`;
-      }).join('') + `</div>`;
-    }
-    function filterPublicPlayers() { renderPublicPlayers(); }
-
-    function populatePlayerTeamSelect() {
-      const sel = document.getElementById('playerTeamSelect');
-      sel.innerHTML = '<option value="">টিম বেছে নিন...</option>' +
-        Object.entries(state.teams).map(([id, team]) =>
-          `<option value="${id}">${escapeHtml(team.name)}</option>`
-        ).join('');
-    }
-    function openAddPlayerModal() {
-      document.getElementById('addPlayerForm').reset();
-      document.getElementById('editPlayerId').value = '';
-      // Admin sees the team selector; a team user is locked to their own team
-      populatePlayerTeamSelect();
-      if (state.userRole === 'team' && state.teamId) {
-        document.getElementById('playerTeamId').value = state.teamId;
-        document.getElementById('playerTeamSelectWrap').style.display = 'none';
-        document.getElementById('playerTeamSelect').value = state.teamId;
-      } else {
-        document.getElementById('playerTeamId').value = '';
-        document.getElementById('playerTeamSelectWrap').style.display = 'block';
-        document.getElementById('playerTeamSelect').value = '';
-      }
-      document.getElementById('addPlayerBtnText').textContent = 'প্লেয়ার যোগ করুন';
-      document.querySelector('#addPlayerModal .modal-title').innerHTML = '<i class="bi bi-person-plus me-2"></i>প্লেয়ার যোগ করুন';
-      resetPhotoUI();
-      new bootstrap.Modal(document.getElementById('addPlayerModal')).show();
-    }
-
-    function editPlayer(playerId) {
-      const player = state.players[playerId];
-      if (!player) return;
-      document.getElementById('editPlayerId').value = playerId;
-      document.getElementById('playerTeamId').value = player.teamId;
-      populatePlayerTeamSelect();
-      if (state.userRole === 'admin') {
-        document.getElementById('playerTeamSelectWrap').style.display = 'block';
-        document.getElementById('playerTeamSelect').value = player.teamId;
-      } else {
-        document.getElementById('playerTeamSelectWrap').style.display = 'none';
-      }
-      document.getElementById('playerName').value = player.name;
-      document.getElementById('playerJersey').value = player.jersey || '';
-      document.getElementById('playerPosition').value = player.position;
-      document.getElementById('playerAge').value = player.age || '';
-      document.getElementById('playerWard').value = player.ward || '';
-      document.getElementById('playerPhoto').value = player.photoUrl || '';
-      resetPhotoUI(); document.getElementById('playerPhoto').value = player.photoUrl || '';
-      if (player.photoUrl) setPhotoPreview(player.photoUrl);
-      document.getElementById('addPlayerBtnText').textContent = 'আপডেট করুন';
-      document.querySelector('#addPlayerModal .modal-title').innerHTML = '<i class="bi bi-pencil me-2"></i>প্লেয়ার এডিট করুন';
-      new bootstrap.Modal(document.getElementById('addPlayerModal')).show();
-    }
-
-    function confirmDeletePlayer(playerId) {
-      const player = state.players[playerId];
-      if (!player) return;
-      document.getElementById('deleteConfirmMessage').textContent = 'এই প্লেয়ারটিকে মুছে ফেলতে চান?';
-      document.getElementById('deleteItemName').textContent = `${player.name} (জার্সি: ${player.jersey})`;
-      document.getElementById('confirmDeleteBtn').onclick = () => deletePlayer(playerId);
-      new bootstrap.Modal(document.getElementById('confirmDeleteModal')).show();
-    }
-
-    async function deletePlayer(playerId) {
-      showLoading('প্লেয়ার ডিলিট হচ্ছে...');
-      try {
-        await db.ref('players/' + playerId).remove();
-        bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide();
-        showToast('প্লেয়ার মুছে ফেলা হয়েছে।', 'success');
-      } catch (error) {
-        showToast('ডিলিট ব্যর্থ: ' + error.message, 'error');
-      } finally {
-        hideLoading();
-      }
-    }
-
-    
-    // ============================================
-    // FORM HANDLERS (Team)
-    // ============================================
-    document.getElementById('teamLoginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const teamId = document.getElementById('teamSelect').value;
-      const pin = document.getElementById('teamPin').value.trim();
-      if (!teamId) return showToast('টিম বেছে নিন', 'error');
-      if (!/^\d{4}$/.test(pin)) return showToast('৪ অঙ্কের পিন দিন', 'error');
-      await teamLogin(teamId, pin);
-    });
-
-    
-document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const playerId = document.getElementById('editPlayerId').value;
-      const teamId = state.userRole === 'team' ? state.teamId : (document.getElementById('playerTeamSelect').value || document.getElementById('playerTeamId').value);
-      const name = document.getElementById('playerName').value.trim();
-      const jersey = parseInt(document.getElementById('playerJersey').value);
-      const position = document.getElementById('playerPosition').value;
-      const age = parseInt(document.getElementById('playerAge').value);
-      const ward = document.getElementById('playerWard').value;
-      const photoUrl = document.getElementById('playerPhoto').value.trim();
-
-      if (!teamId) return showToast('টিম বেছে নিন', 'error');
-      if (!name) return showToast('প্লেয়ারের নাম দিন', 'error');
-      if (!jersey || jersey < 1 || jersey > 99) return showToast('জার্সি নম্বর ১-৯৯ হতে হবে', 'error');
-      if (!position) return showToast('পজিশন বেছে নিন', 'error');
-      if (!age || age < 15 || age > 50) return showToast('বয়স ১৫-৫০ হতে হবে', 'error');
-      if (!ward) return showToast('ওয়ার্ড বেছে নিন', 'error');
-
-      // Check jersey uniqueness within team
-      const existing = Object.entries(state.players).find(([pid, p]) =>
-        p.teamId === teamId && p.jersey === jersey && (!playerId || pid !== playerId)
-      );
-      if (existing) return showToast(`এই টিমে জার্সি ${jersey} ইতিমধ্যে ব্যবহৃত হচ্ছে`, 'error');
-
-      const playerData = {
-        teamId,
-        name,
-        jersey,
-        position,
-        age,
-        ward,
-        photoUrl: photoUrl || null,
-        updatedAt: Date.now()
-      };
-
-      showLoading(playerId ? 'প্লেয়ার আপডেট হচ্ছে...' : 'প্লেয়ার যোগ হচ্ছে...');
-      try {
-        if (playerId) {
-          await db.ref('players/' + playerId).update(playerData);
-          showToast('প্লেয়ার আপডেট হয়েছে।', 'success');
-        } else {
-          await db.ref('players').push(playerData);
-          showToast('নতুন প্লেয়ার যোগ হয়েছে!', 'success');
-        }
-        bootstrap.Modal.getInstance(document.getElementById('addPlayerModal')).hide();
-        document.getElementById('addPlayerForm').reset();
-        resetPhotoUI();
-      } catch (error) {
-        showToast('ব্যর্থ: ' + error.message, 'error');
-      } finally {
-        hideLoading();
-      }
-    });
-
-    
-// ---- Built-in Photo Upload (Firebase Storage) ----
-    function resetPhotoUI() {
-      document.getElementById('playerPhoto').value = '';
-      const u = document.getElementById('playerPhotoUrl'); if (u) u.value = '';
-      document.getElementById('photoPreview').classList.add('d-none');
-      document.getElementById('photoPreview').removeAttribute('src');
-      document.getElementById('photoPlaceholder').classList.remove('d-none');
-      document.getElementById('photoActions').classList.add('d-none');
-      document.getElementById('photoUploadProgress').classList.add('d-none');
-      document.getElementById('playerPhotoFile').value = '';
-    }
-    function setPhotoPreview(url) {
-      const img = document.getElementById('photoPreview');
-      img.src = url;
-      img.classList.remove('d-none');
-      document.getElementById('photoPlaceholder').classList.add('d-none');
-      document.getElementById('photoActions').classList.remove('d-none');
-    }
-    async function handlePhotoFile(file) {
-      if (!file) return;
-      if (!file.type.startsWith('image/')) return showToast('শুধু ছবি ফাইল দিন (JPG/PNG)', 'error');
-      if (file.size > 5 * 1024 * 1024) return showToast('ছবি সর্বোচ্চ ৫ MB হতে হবে', 'error');
-      const prog = document.getElementById('photoUploadProgress');
-      const bar = document.getElementById('photoProgressBar');
-      const txt = document.getElementById('photoUploadText');
-      prog.classList.remove('d-none');
-      bar.style.width = '0%';
-      txt.textContent = 'আপলোড হচ্ছে...';
-      // Instant local preview
-      setPhotoPreview(URL.createObjectURL(file));
-      try {
-        const path = 'players/' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-        const ref = storage.ref(path);
-        const task = ref.put(file);
-        const url = await new Promise((resolve, reject) => {
-          task.on('state_changed',
-            s => { const p = Math.round(s.bytesTransferred / s.totalBytes * 100); bar.style.width = p + '%'; txt.textContent = 'আপলোড হচ্ছে... ' + p + '%'; },
-            reject,
-            async () => resolve(await ref.getDownloadURL())
-          );
-        });
-        document.getElementById('playerPhoto').value = url;
-        bar.style.width = '100%';
-        txt.textContent = 'আপলোড সম্পন্ন ✓';
-        setTimeout(() => prog.classList.add('d-none'), 1200);
-        showToast('ছবি আপলোড হয়েছে', 'success');
-      } catch (err) {
-        console.warn('Storage upload failed, falling back to local preview:', err);
-        prog.classList.add('d-none');
-        showToast('সরাসরি আপলোড ব্যর্থ — ছবিটি সেভ করার সময় Base64 হিসাবে সংরক্ষণ করা হবে', 'info');
-        // Fallback: read as data URL so picture still saves (smaller images)
-        const reader = new FileReader();
-        reader.onload = () => { document.getElementById('playerPhoto').value = reader.result; };
-        reader.readAsDataURL(file);
-      }
-    }
-    document.getElementById('photoDropZone').addEventListener('click', (e) => {
-      if (e.target.closest('#changePhotoBtn') || e.target.closest('#removePhotoBtn')) return;
-      document.getElementById('playerPhotoFile').click();
-    });
-    document.getElementById('playerPhotoFile').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
-    document.getElementById('changePhotoBtn').addEventListener('click', () => document.getElementById('playerPhotoFile').click());
-    document.getElementById('removePhotoBtn').addEventListener('click', () => { resetPhotoUI(); showToast('ছবি সরানো হয়েছে', 'info'); });
-    const dz = document.getElementById('photoDropZone');
-    ['dragover','dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
-    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
-    dz.addEventListener('drop', e => handlePhotoFile(e.dataTransfer.files[0]));
-    document.getElementById('useUrlLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      document.getElementById('photoUrlWrap').classList.toggle('d-none');
-    });
-    document.getElementById('playerPhotoUrl').addEventListener('input', (e) => {
-      const url = e.target.value.trim();
-      document.getElementById('playerPhoto').value = url;
-      if (url) setPhotoPreview(url); else resetPhotoUI();
-    });
-
-    // ============================================
-    // PDF DOWNLOAD (Full team list) - image-based so Bengali renders correctly
-    // ============================================
-    function buildPdfHTML(title, subtitle, teamsData) {
-      const dateStr = new Date().toLocaleDateString('bn-BD', { year:'numeric', month:'long', day:'numeric' });
-      let html = `<div style="font-family:'Noto Sans Bengali','Segoe UI',sans-serif; color:#1e3a5f; padding:24px; width:794px; background:#fff;">
-        <div style="text-align:center; border-bottom:4px solid #e8a838; padding-bottom:14px; margin-bottom:18px;">
-          <div style="font-size:26px; font-weight:800;">${escapeHtml(title)}</div>
-          <div style="font-size:14px; color:#666;">${escapeHtml(subtitle)}</div>
-          <div style="font-size:12px; color:#888;">তারিখ: ${escapeHtml(dateStr)}</div>
-        </div>`;
-      teamsData.forEach(td => {
-        html += `<div style="margin-bottom:22px;">
-          <div style="background:#1e3a5f; color:#fff; padding:8px 14px; border-radius:8px; font-weight:700; font-size:17px;">${escapeHtml(td.teamName)} <span style="font-weight:400; font-size:13px;">(${td.players.length} জন প্লেয়ার)</span></div>
-          <table style="width:100%; border-collapse:collapse; margin-top:8px; font-size:13px;">
-            <thead><tr style="background:#eef3fa;">
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left; width:34px;">#</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">ফটো</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">নাম</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:center; width:56px;">জার্সি</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">পজিশন</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:center; width:56px;">বয়স</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">ওয়ার্ড</th>
-            </tr></thead><tbody>`;
-        if (!td.players.length) {
-          html += `<tr><td colspan="7" style="border:1px solid #d5dde8; padding:10px; text-align:center; color:#888;">এই টিমে এখনো কোনো প্লেয়ার নেই</td></tr>`;
-        }
-        td.players.forEach((p, i) => {
-          const photoCell = p.photoUrl && !p.photoUrl.startsWith('data:')
-            ? `<img src="${escapeHtml(p.photoUrl)}" crossorigin="anonymous" style="width:36px;height:36px;object-fit:cover;border-radius:50%;border:2px solid #e8a838;" onerror="this.outerHTML='<span style=\\'display:inline-flex;width:36px;height:36px;border-radius:50%;background:#1e3a5f;color:#fff;align-items:center;justify-content:center;font-weight:700;\\'>${getInitials(p.name)}</span>'">`
-            : `<span style="display:inline-flex;width:36px;height:36px;border-radius:50%;background:#1e3a5f;color:#fff;align-items:center;justify-content:center;font-weight:700;">${getInitials(p.name)}</span>`;
-          const bg = i % 2 ? '#f8f9fb' : '#fff';
-          html += `<tr style="background:${bg};">
-            <td style="border:1px solid #d5dde8; padding:6px;">${i+1}</td>
-            <td style="border:1px solid #d5dde8; padding:6px;">${photoCell}</td>
-            <td style="border:1px solid #d5dde8; padding:6px; font-weight:600;">${escapeHtml(p.name)}</td>
-            <td style="border:1px solid #d5dde8; padding:6px; text-align:center; font-weight:700;">${p.jersey || '-'}</td>
-            <td style="border:1px solid #d5dde8; padding:6px;">${escapeHtml(getPositionBn(p.position))}</td>
-            <td style="border:1px solid #d5dde8; padding:6px; text-align:center;">${p.age || '-'}</td>
-            <td style="border:1px solid #d5dde8; padding:6px;">${escapeHtml(p.ward || '-')}</td>
-          </tr>`;
-        });
-        html += `</tbody></table></div>`;
-      });
-      html += `<div style="text-align:center; color:#999; font-size:11px; border-top:1px solid #ddd; padding-top:8px;">Kandirhat Unity Sports Academy — ফুটবল টিম ম্যানেজমেন্ট সিস্টেম</div></div>`;
-      return html;
-    }
-
-    async function generatePDF(html, fileName) {
-      showLoading('PDF তৈরি হচ্ছে...');
-      try {
-        const holder = document.createElement('div');
-        holder.style.cssText = 'position:fixed; left:-9999px; top:0; z-index:-1;';
-        holder.innerHTML = html;
-        document.body.appendChild(holder);
-        await new Promise(r => setTimeout(r, 600)); // let images/fonts settle
-        const canvas = await html2canvas(holder.firstElementChild, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        document.body.removeChild(holder);
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const imgW = pageW - 10;
-        const imgH = canvas.height * imgW / canvas.width;
-        const imgData = canvas.toDataURL('image/jpeg', 0.92);
-        let rendered = 0;
-        while (rendered < imgH) {
-          if (rendered > 0) pdf.addPage();
-          pdf.addImage(imgData, 'JPEG', 5, 5 - rendered, imgW, imgH);
-          rendered += pageH - 10;
-        }
-        pdf.save(fileName);
-        showToast('PDF ডাউনলোড হয়েছে', 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('PDF তৈরি ব্যর্থ: ' + e.message, 'error');
-      } finally {
-        hideLoading();
-      }
-    }
-
-    function getTeamPlayers(teamId) {
-      return Object.entries(state.players)
-        .filter(([_, p]) => p.teamId === teamId)
-        .map(([id, p]) => ({ id, ...p }))
-        .sort((a, b) => (a.jersey || 0) - (b.jersey || 0));
-    }
-
-    function downloadAllPDF() {
-      const teamIds = Object.keys(state.teams);
-      if (!teamIds.length) return showToast('কোনো টিম নেই', 'error');
-      const teamsData = teamIds.map(tid => ({ teamName: state.teams[tid].name, players: getTeamPlayers(tid) }));
-      const html = buildPdfHTML('সকল টিমের প্লেয়ার তালিকা', 'সব টিম একসাথে', teamsData);
-      generatePDF(html, 'Sob_Team_Player_List.pdf');
-    }
-
-    function downloadTeamPDF() {
-      if (!state.teamId || !state.teams[state.teamId]) return showToast('টিম পাওয়া যায়নি', 'error');
-      downloadSingleTeamPDF(state.teamId);
-    }
-
-    function downloadSingleTeamPDF(teamId) {
-      const team = state.teams[teamId];
-      if (!team) return showToast('টিম পাওয়া যায়নি', 'error');
-      const html = buildPdfHTML(team.name, 'টিমের প্লেয়ার তালিকা', [{ teamName: team.name, players: getTeamPlayers(teamId) }]);
-      generatePDF(html, team.name.replace(/\s+/g, '_') + '_Player_List.pdf');
-    }
-
-
-
-    document.getElementById('addPlayerModal').addEventListener('hidden.bs.modal', () => {
-      document.getElementById('addPlayerForm').reset();
-      document.getElementById('editPlayerId').value = '';
-      document.getElementById('playerTeamId').value = '';
-      document.getElementById('addPlayerBtnText').textContent = 'প্লেয়ার যোগ করুন';
-      document.querySelector('#addPlayerModal .modal-title').innerHTML = '<i class="bi bi-person-plus me-2"></i>প্লেয়ার যোগ করুন';
-      resetPhotoUI();
-    });
-
-// ============================================
-    // PDF DOWNLOAD (Full team list) - image-based so Bengali renders correctly
-    // ============================================
-    function buildPdfHTML(title, subtitle, teamsData) {
-      const dateStr = new Date().toLocaleDateString('bn-BD', { year:'numeric', month:'long', day:'numeric' });
-      let html = `<div style="font-family:'Noto Sans Bengali','Segoe UI',sans-serif; color:#1e3a5f; padding:24px; width:794px; background:#fff;">
-        <div style="text-align:center; border-bottom:4px solid #e8a838; padding-bottom:14px; margin-bottom:18px;">
-          <div style="font-size:26px; font-weight:800;">${escapeHtml(title)}</div>
-          <div style="font-size:14px; color:#666;">${escapeHtml(subtitle)}</div>
-          <div style="font-size:12px; color:#888;">তারিখ: ${escapeHtml(dateStr)}</div>
-        </div>`;
-      teamsData.forEach(td => {
-        html += `<div style="margin-bottom:22px;">
-          <div style="background:#1e3a5f; color:#fff; padding:8px 14px; border-radius:8px; font-weight:700; font-size:17px;">${escapeHtml(td.teamName)} <span style="font-weight:400; font-size:13px;">(${td.players.length} জন প্লেয়ার)</span></div>
-          <table style="width:100%; border-collapse:collapse; margin-top:8px; font-size:13px;">
-            <thead><tr style="background:#eef3fa;">
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left; width:34px;">#</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">ফটো</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">নাম</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:center; width:56px;">জার্সি</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">পজিশন</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:center; width:56px;">বয়স</th>
-              <th style="border:1px solid #d5dde8; padding:6px; text-align:left;">ওয়ার্ড</th>
-            </tr></thead><tbody>`;
-        if (!td.players.length) {
-          html += `<tr><td colspan="7" style="border:1px solid #d5dde8; padding:10px; text-align:center; color:#888;">এই টিমে এখনো কোনো প্লেয়ার নেই</td></tr>`;
-        }
-        td.players.forEach((p, i) => {
-          const photoCell = p.photoUrl && !p.photoUrl.startsWith('data:')
-            ? `<img src="${escapeHtml(p.photoUrl)}" crossorigin="anonymous" style="width:36px;height:36px;object-fit:cover;border-radius:50%;border:2px solid #e8a838;" onerror="this.outerHTML='<span style=\\'display:inline-flex;width:36px;height:36px;border-radius:50%;background:#1e3a5f;color:#fff;align-items:center;justify-content:center;font-weight:700;\\'>${getInitials(p.name)}</span>'">`
-            : `<span style="display:inline-flex;width:36px;height:36px;border-radius:50%;background:#1e3a5f;color:#fff;align-items:center;justify-content:center;font-weight:700;">${getInitials(p.name)}</span>`;
-          const bg = i % 2 ? '#f8f9fb' : '#fff';
-          html += `<tr style="background:${bg};">
-            <td style="border:1px solid #d5dde8; padding:6px;">${i+1}</td>
-            <td style="border:1px solid #d5dde8; padding:6px;">${photoCell}</td>
-            <td style="border:1px solid #d5dde8; padding:6px; font-weight:600;">${escapeHtml(p.name)}</td>
-            <td style="border:1px solid #d5dde8; padding:6px; text-align:center; font-weight:700;">${p.jersey || '-'}</td>
-            <td style="border:1px solid #d5dde8; padding:6px;">${escapeHtml(getPositionBn(p.position))}</td>
-            <td style="border:1px solid #d5dde8; padding:6px; text-align:center;">${p.age || '-'}</td>
-            <td style="border:1px solid #d5dde8; padding:6px;">${escapeHtml(p.ward || '-')}</td>
-          </tr>`;
-        });
-        html += `</tbody></table></div>`;
-      });
-      html += `<div style="text-align:center; color:#999; font-size:11px; border-top:1px solid #ddd; padding-top:8px;">Kandirhat Unity Sports Academy — ফুটবল টিম ম্যানেজমেন্ট সিস্টেম</div></div>`;
-      return html;
-    }
-
-    async function generatePDF(html, fileName) {
-      showLoading('PDF তৈরি হচ্ছে...');
-      try {
-        const holder = document.createElement('div');
-        holder.style.cssText = 'position:fixed; left:-9999px; top:0; z-index:-1;';
-        holder.innerHTML = html;
-        document.body.appendChild(holder);
-        await new Promise(r => setTimeout(r, 600)); // let images/fonts settle
-        const canvas = await html2canvas(holder.firstElementChild, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        document.body.removeChild(holder);
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const imgW = pageW - 10;
-        const imgH = canvas.height * imgW / canvas.width;
-        const imgData = canvas.toDataURL('image/jpeg', 0.92);
-        let rendered = 0;
-        while (rendered < imgH) {
-          if (rendered > 0) pdf.addPage();
-          pdf.addImage(imgData, 'JPEG', 5, 5 - rendered, imgW, imgH);
-          rendered += pageH - 10;
-        }
-        pdf.save(fileName);
-        showToast('PDF ডাউনলোড হয়েছে', 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('PDF তৈরি ব্যর্থ: ' + e.message, 'error');
-      } finally {
-        hideLoading();
-      }
-    }
-
-    function getTeamPlayers(teamId) {
-      return Object.entries(state.players)
-        .filter(([_, p]) => p.teamId === teamId)
-        .map(([id, p]) => ({ id, ...p }))
-        .sort((a, b) => (a.jersey || 0) - (b.jersey || 0));
-    }
-
-    function downloadAllPDF() {
-      const teamIds = Object.keys(state.teams);
-      if (!teamIds.length) return showToast('কোনো টিম নেই', 'error');
-      const teamsData = teamIds.map(tid => ({ teamName: state.teams[tid].name, players: getTeamPlayers(tid) }));
-      const html = buildPdfHTML('সকল টিমের প্লেয়ার তালিকা', 'সব টিম একসাথে', teamsData);
-      generatePDF(html, 'Sob_Team_Player_List.pdf');
-    }
-
-    function downloadTeamPDF() {
-      if (!state.teamId || !state.teams[state.teamId]) return showToast('টিম পাওয়া যায়নি', 'error');
-      downloadSingleTeamPDF(state.teamId);
-    }
-
-    function downloadSingleTeamPDF(teamId) {
-      const team = state.teams[teamId];
-      if (!team) return showToast('টিম পাওয়া যায়নি', 'error');
-      const html = buildPdfHTML(team.name, 'টিমের প্লেয়ার তালিকা', [{ teamName: team.name, players: getTeamPlayers(teamId) }]);
-      generatePDF(html, team.name.replace(/\s+/g, '_') + '_Player_List.pdf');
-    }
-
-
-
-    // ============================================
-    // INITIALIZATION (PUBLIC)
-    // ============================================
-    async function initPublic() {
-      try {
-        hideLoading();
-        // Render dropdown immediately with defaults so it never looks stuck,
-        // then attach live listeners (DB data will replace it within a second).
-        updateTeamSelect();
-        renderPublicTeams();
-        renderPublicPlayers();
-        loadTeamsForLogin().catch(() => {});
-        setupRealtimeListeners();
-        if (auth.currentUser) { try { await auth.signOut(); } catch(e){} }
-        showSection('teamsView');
-      } catch (error) {
-        console.warn('initPublic warning:', error);
-        hideLoading();
-        try { updateTeamSelect(); renderPublicTeams(); } catch(e) {}
-        showSection('teamsView');
-      }
-    }
-    initPublic();
-    
-  </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyCdHAPBH9SFjYQjicPg5jerY-SOEmXK024",authDomain:"kandirhat-unity-sports-academy.firebaseapp.com",databaseURL:"https://kandirhat-unity-sports-academy-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kandirhat-unity-sports-academy",storageBucket:"kandirhat-unity-sports-academy.firebasestorage.app",messagingSenderId:"585168166540",appId:"1:585168166540:web:fdaf460bb25b3edbe065a9"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database(), storage=firebase.storage();
+const state={user:null,userRole:null,teamId:null,teams:{},players:{},listeners:[]};
+const DEFAULT_TEAMS=[{id:'team1',name:'স্বপ্ন সারথী যুব সংঘ'},{id:'team2',name:'রাইজিং টাইগারস'},{id:'team3',name:'বটতলী ফুটবল একাডেমি'},{id:'team4',name:'ক্রেজি ফুটবল একাদশ'},{id:'team5',name:'দাদন একাদশ'},{id:'team6',name:'দ্য বুলস স্পোর্টিং ক্লাব'},{id:'team7',name:'ফেস্টিভাল ক্লাব'},{id:'team8',name:'মনিরামপুর স্পোর্টিং ক্লাব'}];
+let publicSelectedTeam='';
+const showLoading=t=>{document.getElementById('loadingText').textContent=t||'লোড হচ্ছে...';document.getElementById('loadingOverlay').classList.remove('d-none')};
+const hideLoading=()=>document.getElementById('loadingOverlay').classList.add('d-none');
+function showToast(m,type){const c=document.getElementById('toastContainer'),d=document.createElement('div');d.className='toast align-items-center border-0 shadow-lg '+(type==='error'?'bg-danger text-white':'bg-dark text-white');d.innerHTML=`<div class="d-flex"><div class="toast-body fw-bold">${m}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;c.appendChild(d);new bootstrap.Toast(d,{delay:2500}).show();d.addEventListener('hidden.bs.toast',()=>d.remove())}
+const generatePin=()=>Math.floor(1000+Math.random()*9000).toString();
+const getInitials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
+function getPositionBn(p){return{Goalkeeper:'গোলকিপার',Defender:'ডিফেন্ডার',Midfielder:'মিডফিল্ডার',Forward:'ফরওয়ার্ড'}[p]||p||'-'}
+function pillCls(p){return{Goalkeeper:'gk',Defender:'def',Midfielder:'mid',Forward:'fwd'}[p]||''}
+function showSection(id){['teamsView','loginView','teamDashboardView'].forEach(s=>document.getElementById(s).classList.toggle('d-none',s!==id));document.getElementById('tabTeams').classList.toggle('active',id==='teamsView');document.getElementById('tabLogin').classList.toggle('active',id==='loginView');document.getElementById('tabMyTeam').classList.toggle('active',id==='teamDashboardView');window.scrollTo({top:0,behavior:'smooth'})}
+function goLoginTab(){if(state.userRole==='team')showSection('teamDashboardView');else showSection('loginView')}
+function updateHeader(){const logged=state.userRole==='team';document.getElementById('tabMyTeam').classList.toggle('d-none',!logged);document.getElementById('tabLogout').classList.toggle('d-none',!logged);document.getElementById('tabLogin').classList.toggle('d-none',logged);if(logged&&state.teams[state.teamId])document.getElementById('headerTitle').textContent=state.teams[state.teamId].name}
+function updateHeroStats(){const p=Object.values(state.players);document.getElementById('heroStatTeams').textContent=Object.keys(state.teams).length||'—';document.getElementById('heroStatPlayers').textContent=p.length;document.getElementById('heroStatWard').textContent=new Set(p.map(x=>x.ward).filter(Boolean)).size||'—'}
+function updateTeamSelect(){const s=document.getElementById('teamSelect');if(!s)return;const ids=Object.keys(state.teams);const src=ids.length?state.teams:Object.fromEntries(DEFAULT_TEAMS.map(t=>[t.id,t]));s.innerHTML='<option value="">টিম বেছে নিন...</option>'+Object.entries(src).map(([id,t])=>`<option value="${id}">${escapeHtml(t.name)}</option>`).join('')}
+function setupRealtimeListeners(){state.listeners.forEach(r=>{try{r.off()}catch(e){}});state.listeners=[];const tr=db.ref('teams');tr.on('value',s=>{state.teams=s.val()||{};updateTeamSelect();renderPublicTeams();renderPublicPlayers();updateHeroStats();updateHeader();if(state.userRole==='team')renderTeamPlayers()});state.listeners.push(tr);const pr=db.ref('players');pr.on('value',s=>{state.players=s.val()||{};renderPublicPlayers();renderPublicTeams();updateHeroStats();if(state.userRole==='team')renderTeamPlayers()});state.listeners.push(pr)}
+function renderPublicTeams(){const w=document.getElementById('publicTeamsStrip');if(!w)return;const ids=Object.keys(state.teams),sel=window.publicSelectedTeam||'';w.innerHTML=`<button type="button" class="team-chip ${!sel?'active':''}" onclick="selectPublicTeam('')">সব টিম</button>`+ids.map(tid=>`<button type="button" class="team-chip ${sel===tid?'active':''}" onclick="selectPublicTeam('${tid}')">${escapeHtml(state.teams[tid].name)}</button>`).join('')}
+function selectPublicTeam(t){window.publicSelectedTeam=t;renderPublicTeams();renderPublicPlayers()}
+function playerCardHTML(p,idx,showTeam,editable){
+  const t=state.teams[p.teamId],ph=p.photoUrl?`<img src="${escapeHtml(p.photoUrl)}" class="p-img" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="p-img-ph" style="display:none">${getInitials(p.name)}</div>`:`<div class="p-img-ph">${getInitials(p.name)}</div>`;
+  return `<div class="p-card" style="animation-delay:${idx*0.04}s"><div class="p-avatar-container">${ph}<span class="p-jersey">#${p.jersey||'-'}</span></div><div class="p-content"><div class="p-name">${escapeHtml(p.name)}</div><span class="p-pos ${pillCls(p.position)}">${getPositionBn(p.position)}</span><div class="p-details"><span>🎂 ${p.age||'-'} বছর</span><span>📍 ${escapeHtml(p.ward||'-')}</span></div>${showTeam&&t?`<div class="p-team-name">🏆 ${escapeHtml(t.name)}</div>`:''}${editable?`<div class="d-flex gap-2 mt-3"><button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="editPlayer('${p.id}')">এডিট</button><button type="button" class="btn btn-sm btn-outline-danger px-3 rounded-pill" onclick="confirmDeletePlayer('${p.id}')">মুছুন</button></div>`:''}</div></div>`;
+}
+function renderPublicPlayers(){const w=document.getElementById('publicPlayersContainer');if(!w)return;const q=(document.getElementById('publicSearch')?.value||'').toLowerCase().trim(),sel=window.publicSelectedTeam||'';let l=Object.entries(state.players).map(([id,p])=>({id,...p}));if(sel)l=l.filter(p=>p.teamId===sel);if(q)l=l.filter(p=>(p.name+' '+(p.ward||'')).toLowerCase().includes(q));l.sort((a,b)=>{const ta=state.teams[a.teamId]?.name||'',tb=state.teams[b.teamId]?.name||'';return ta!==tb?ta.localeCompare(tb,'bn'):(a.jersey||0)-(b.jersey||0)});if(!l.length){w.innerHTML='<div class="empty-view"><i class="bi bi-search"></i>প্লেয়ার পাওয়া যায়নি</div>';return}w.innerHTML=l.map((p,i)=>playerCardHTML(p,i,sel==='',false)).join('')}
+function renderTeamPlayers(){if(state.userRole!=='team')return;const w=document.getElementById('teamPlayersContainer');let l=Object.entries(state.players).filter(([,p])=>p.teamId===state.teamId).map(([id,p])=>({id,...p})).sort((a,b)=>(a.jersey||0)-(b.jersey||0));if(!l.length){w.innerHTML='<div class="empty-view">টিমে কোনো প্লেয়ার নেই</div>';return}w.innerHTML=l.map((p,i)=>playerCardHTML(p,i,false,true)).join('')}
+async function teamLogin(tid,pin){showLoading('ভেরিফাই হচ্ছে...');try{const t=(await db.ref('teams/'+tid).once('value')).val();if(!t||String(t.pin)!==String(pin).trim())throw new Error('!');state.user={uid:tid};state.userRole='team';state.teamId=tid;setupRealtimeListeners();showSection('teamDashboardView');showToast('লগইন সফল!','success')}catch(e){showToast('ভুল PIN বা টিম!','error')}finally{hideLoading()}}
+function logout(){state.listeners.forEach(r=>r.off());state.listeners=[];state.user=null;state.userRole=null;state.teamId=null;showSection('teamsView');document.getElementById('headerTitle').textContent='টিম ম্যানেজমেন্ট';setupRealtimeListeners()}
+function openAddPlayerModal(){document.getElementById('addPlayerForm').reset();document.getElementById('editPlayerId').value='';if(state.userRole==='team'){document.getElementById('playerTeamId').value=state.teamId;document.getElementById('playerTeamSelectWrap').style.display='none'}resetPhotoUI();new bootstrap.Modal(document.getElementById('addPlayerModal')).show()}
+function editPlayer(pid){const p=state.players[pid];if(!p)return;document.getElementById('editPlayerId').value=pid;document.getElementById('playerTeamId').value=p.teamId;document.getElementById('playerName').value=p.name;document.getElementById('playerJersey').value=p.jersey||'';document.getElementById('playerAge').value=p.age||'';document.getElementById('playerWard').value=p.ward||'';document.getElementById('playerPosition').value=p.position;document.getElementById('playerPhoto').value=p.photoUrl||'';resetPhotoUI();if(p.photoUrl)setPhotoPreview(p.photoUrl);new bootstrap.Modal(document.getElementById('addPlayerModal')).show()}
+function confirmDeletePlayer(pid){const p=state.players[pid];if(!p)return;document.getElementById('deleteItemName').textContent=p.name+' (#'+(p.jersey||'')+')';document.getElementById('confirmDeleteBtn').onclick=()=>deletePlayer(pid);new bootstrap.Modal(document.getElementById('confirmDeleteModal')).show()}
+async function deletePlayer(pid){showLoading();try{await db.ref('players/'+pid).remove();bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide();showToast('মুছে ফেলা হয়েছে')}catch(e){}finally{hideLoading()}}
+function resetPhotoUI(){document.getElementById('playerPhoto').value='';document.getElementById('photoPreview').classList.add('d-none');document.getElementById('photoPlaceholder').classList.remove('d-none');document.getElementById('photoActions').classList.add('d-none')}
+function setPhotoPreview(u){const i=document.getElementById('photoPreview');i.src=u;i.classList.remove('d-none');document.getElementById('photoPlaceholder').classList.add('d-none');document.getElementById('photoActions').classList.remove('d-none').classList.add('d-flex')}
+async function handlePhotoFile(f){if(!f)return;const bar=document.getElementById('photoProgressBar');document.getElementById('photoUploadProgress').classList.remove('d-none');setPhotoPreview(URL.createObjectURL(f));try{const ref=storage.ref('players/'+Date.now()+'_'+f.name);const task=ref.put(f);const u=await new Promise((res,rej)=>{task.on('state_changed',s=>bar.style.width=(s.bytesTransferred/s.totalBytes*100)+'%',rej,async()=>res(await ref.getDownloadURL()))});document.getElementById('playerPhoto').value=u;setTimeout(()=>document.getElementById('photoUploadProgress').classList.add('d-none'),1000)}catch(e){document.getElementById('photoUploadProgress').classList.add('d-none');const r=new FileReader();r.onload=()=>document.getElementById('playerPhoto').value=r.result;r.readAsDataURL(f)}}
+document.getElementById('teamLoginForm').addEventListener('submit',async e=>{e.preventDefault();await teamLogin(document.getElementById('teamSelect').value,document.getElementById('teamPin').value)});
+document.getElementById('addPlayerForm').addEventListener('submit',async e=>{e.preventDefault();const pid=document.getElementById('editPlayerId').value,tid=state.teamId||document.getElementById('playerTeamId').value,data={teamId:tid,name:document.getElementById('playerName').value,jersey:parseInt(document.getElementById('playerJersey').value),position:document.getElementById('playerPosition').value,age:parseInt(document.getElementById('playerAge').value),ward:document.getElementById('playerWard').value,photoUrl:document.getElementById('playerPhoto').value,updatedAt:Date.now()};showLoading();try{if(pid)await db.ref('players/'+pid).update(data);else await db.ref('players').push(data);bootstrap.Modal.getInstance(document.getElementById('addPlayerModal')).hide();showToast('সফল!')}catch(e){}finally{hideLoading()}});
+document.getElementById('photoDropZone').addEventListener('click',()=>document.getElementById('playerPhotoFile').click());
+document.getElementById('playerPhotoFile').addEventListener('change',e=>handlePhotoFile(e.target.files[0]));
+document.getElementById('changePhotoBtn').addEventListener('click',()=>document.getElementById('playerPhotoFile').click());
+document.getElementById('removePhotoBtn').addEventListener('click',()=>resetPhotoUI());
+function downloadAllPDF(){const ids=Object.keys(state.teams);generatePDF(buildPdfHTML('সকল টিম তালিকা','সব টিম',ids.map(id=>({teamName:state.teams[id].name,players:Object.entries(state.players).filter(([,p])=>p.teamId===id).map(([i,p])=>({id:i,...p}))}))),'Full_Team_List.pdf')}
+function downloadTeamPDF(){const t=state.teams[state.teamId];generatePDF(buildPdfHTML(t.name,'টিম মেম্বার',[{teamName:t.name,players:Object.entries(state.players).filter(([,p])=>p.teamId===state.teamId).map(([i,p])=>({id:i,...p}))}]),t.name+'_List.pdf')}
+function buildPdfHTML(title,sub,data){let h=`<div style="font-family:sans-serif;padding:30px;color:#2C221E"><h1 style="text-align:center;color:#C85A32">${title}</h1><p style="text-align:center;color:#7C706B">${sub}</p>`;data.forEach(d=>{h+=`<h3>${d.teamName}</h3><table style="width:100%;border-collapse:collapse;margin-bottom:20px" border="1" cellpadding="6"><tr style="background:#F0EBE1"><th>#</th><th>নাম</th><th>জার্সি</th><th>পজিশন</th><th>ওয়ার্ড</th></tr>`;d.players.forEach((p,i)=>h+=`<tr><td>${i+1}</td><td>${p.name}</td><td><b>#${p.jersey}</b></td><td>${getPositionBn(p.position)}</td><td>${p.ward||'-'}</td></tr>`);h+='</table>'});return h+'</div>'}
+async function generatePDF(h,f){showLoading('PDF...');const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-9999px;top:0';holder.innerHTML=h;document.body.appendChild(holder);const canvas=await html2canvas(holder,{scale:2});document.body.removeChild(holder);const pdf=new window.jspdf.jsPDF();pdf.addImage(canvas.toDataURL('image/jpeg'),'JPEG',0,0,210,canvas.height*210/canvas.width);pdf.save(f);hideLoading()}
+setupRealtimeListeners();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
